@@ -1,6 +1,10 @@
 // src/services/settings.ts
 import { createSignal } from "solid-js";
-import type { AppSettings, IqamahSettings } from "@/types/settings";
+import type {
+  AppSettings,
+  CountdownSettings,
+  IqamahSettings,
+} from "@/types/settings";
 
 const STORAGE_KEY = "iqamah-settings";
 
@@ -15,6 +19,14 @@ export const DEFAULT: AppSettings = {
   poster: {
     isEnabled: false,
     imageUrls: [],
+  },
+  countdown: {
+    isEnabled: false,
+    title: "Ramadan 1448 AH begins in",
+    titleMs: "Ramadan 1448H bermula dalam",
+    targetDate: "",
+    disclaimer:
+      "Tarikh awal Ramadan tertakluk kepada pengumuman rasmi Penyimpan Mohor Besar Raja-Raja.\nThe start date of Ramadan is subject to the official announcement by the Keeper of the Rulers' Seal.",
   },
   appEvents: [],
 };
@@ -45,6 +57,16 @@ function loadSettings(): AppSettings {
             ...p,
             imageUrls,
             imageUrl: undefined,
+          };
+        })(),
+        countdown: (() => {
+          const c = parsed.countdown || {};
+          return {
+            ...DEFAULT.countdown,
+            ...c,
+            title: c.title || DEFAULT.countdown.title,
+            titleMs: c.titleMs || DEFAULT.countdown.titleMs,
+            disclaimer: c.disclaimer || DEFAULT.countdown.disclaimer,
           };
         })(),
         appEvents: parsed.appEvents || [],
@@ -87,4 +109,22 @@ export function getPosterCount() {
 
 export function getPosterImageUrls() {
   return settings().poster.imageUrls;
+}
+
+export function getCountdownSettings(): CountdownSettings {
+  return settings().countdown;
+}
+
+export function isCountdownEnabled() {
+  return settings().countdown.isEnabled;
+}
+
+export function isCountdownActive() {
+  const { isEnabled, targetDate } = settings().countdown;
+  if (!isEnabled || !targetDate) return false;
+
+  const target = new Date(`${targetDate}T00:00:00`);
+  if (Number.isNaN(target.getTime())) return false;
+
+  return target.getTime() > Date.now();
 }

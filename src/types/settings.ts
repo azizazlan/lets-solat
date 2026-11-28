@@ -15,10 +15,24 @@ export type PosterSettings = {
   imageUrls: string[];
 };
 
+export type CountdownSettings = {
+  isEnabled: boolean;
+  title: string;
+  titleMs: string;
+  targetDate: string;
+  disclaimer: string;
+};
+
 export type AppSettings = {
   iqamah: IqamahSettings;
   poster: PosterSettings;
+  countdown: CountdownSettings;
   appEvents: AppEvent[];
 };
 
-export type TabKey = "iqamah" | "events" | "poster" | "prayer-times";
+export type TabKey =
+  | "iqamah"
+  | "events"
+  | "poster"
+  | "countdown"
+  | "prayer-times";

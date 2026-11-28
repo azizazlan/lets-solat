@@ -3,6 +3,7 @@ import Tabs from "./Tabs";
 import IqamahTab from "./IqamahTab";
 import AppEventsTab from "./AppEventsTab";
 import PosterTab from "./PosterTab";
+import CountdownTab from "./CountdownTab";
 import PrayerTimesTab from "./PrayerTimesTab";
 import type { AppSettings, TabKey } from "@/types/settings";
 import { DEFAULT } from "@/services/settings";
@@ -23,6 +24,9 @@ export default function SettingsModal(props: Props) {
   const [poster, setPoster] = createSignal(
     props.initialValues?.poster ?? DEFAULT.poster,
   );
+  const [countdown, setCountdown] = createSignal(
+    props.initialValues?.countdown ?? { ...DEFAULT.countdown },
+  );
   const [appEvents, setAppEvents] = createSignal<AppEvent[]>(
     props.initialValues?.appEvents ?? [],
   );
@@ -31,6 +35,7 @@ export default function SettingsModal(props: Props) {
     if (props.initialValues) {
       setIqamah(props.initialValues.iqamah);
       setPoster(props.initialValues.poster ?? null);
+      setCountdown(props.initialValues.countdown ?? { ...DEFAULT.countdown });
       setAppEvents(props.initialValues.appEvents ?? []);
     }
   });
@@ -39,6 +44,7 @@ export default function SettingsModal(props: Props) {
     props.onSave({
       iqamah: iqamah(),
       poster: poster(),
+      countdown: countdown(),
       appEvents: appEvents(),
     });
 
@@ -66,6 +72,10 @@ export default function SettingsModal(props: Props) {
 
           {tab() === "poster" && (
             <PosterTab value={poster()} onChange={setPoster} />
+          )}
+
+          {tab() === "countdown" && (
+            <CountdownTab value={countdown()} onChange={setCountdown} />
           )}
 
           {tab() === "prayer-times" && <PrayerTimesTab />}

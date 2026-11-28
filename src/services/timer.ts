@@ -2,7 +2,7 @@ import { createSignal, createMemo } from "solid-js";
 import type { Prayer } from "@/types/prayers";
 import { timeToDate } from "@/utils/time";
 import { playAlarm } from "@/utils/notification"; // adjust path
-import { getIqamahDuration, isPosterEnabled, getPosterCount } from "@/services/settings";
+import { getIqamahDuration, isPosterEnabled, getPosterCount, isCountdownActive } from "@/services/settings";
 import { envNumber } from "@/utils/common";
 import { loadTodayPrayers } from "@/services/prayers";
 
@@ -11,6 +11,7 @@ export type Phase =
   | "DISPLAY_POSTER"
   | "DISPLAY_APP_EVENTS"
   | "DISPLAY_PRAYER_TIMES"
+  | "DISPLAY_COUNTDOWN"
   | "IQAMAH"
   | "POST_IQAMAH"
   | "BLACKOUT";
@@ -20,6 +21,7 @@ const DISPLAY_PHASES: Phase[] = [
   "DISPLAY_POSTER",
   "DISPLAY_APP_EVENTS",
   "DISPLAY_PRAYER_TIMES",
+  "DISPLAY_COUNTDOWN",
 ];
 
 function getPhaseDuration(phase: Phase): number {
@@ -28,6 +30,7 @@ function getPhaseDuration(phase: Phase): number {
     DISPLAY_POSTER: 25000,
     DISPLAY_APP_EVENTS: 10000,
     DISPLAY_PRAYER_TIMES: 15000,
+    DISPLAY_COUNTDOWN: 20000,
     IQAMAH: 0,
     POST_IQAMAH: 0,
     BLACKOUT: 0,
@@ -181,7 +184,8 @@ export function useTimer(imageCount = 14) {
       case "WAITING_AZAN":
       case "DISPLAY_POSTER":
       case "DISPLAY_APP_EVENTS":
-      case "DISPLAY_PRAYER_TIMES": {
+      case "DISPLAY_PRAYER_TIMES":
+      case "DISPLAY_COUNTDOWN": {
         const nextPrayerTime = getNextPrayerTime(current, list);
         if (!nextPrayerTime) return;
 
@@ -222,11 +226,12 @@ export function useTimer(imageCount = 14) {
           let guard = 0;
 
           while (true) {
-            const skipPoster =
-              next === "DISPLAY_POSTER" &&
-              (shouldSkipPoster(diff) || !isPosterEnabled());
+            const skipPhase =
+              (next === "DISPLAY_POSTER" &&
+                (shouldSkipPoster(diff) || !isPosterEnabled())) ||
+              (next === "DISPLAY_COUNTDOWN" && !isCountdownActive());
 
-            if (!skipPoster) break;
+            if (!skipPhase) break;
 
             next = nextDisplayPhase();
             guard++;

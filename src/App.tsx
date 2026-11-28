@@ -18,6 +18,7 @@ import RightPanel from "@/components/RightPanel";
 import BlackoutPanel from "@/components/BlackoutPanel";
 import PostIqamahPanel from "@/components/PostIqamahPanel";
 import PosterPanel from "@/components/PosterPanel";
+import CountdownPanel from "@/components/CountdownPanel";
 import SettingsModal from "@/components/settings/SettingsModal";
 import SettingsPanel from "@/components/SettingsPanel";
 import EnableSoundModal from "@/components/EnableSoundModal";
@@ -85,6 +86,9 @@ const App: Component = () => {
         </Match>
         <Match when={timer.phase() === "POST_IQAMAH"}>
           <PostIqamahPanel />
+        </Match>
+        <Match when={timer.phase() === "DISPLAY_COUNTDOWN"}>
+          <CountdownPanel now={timer.now} />
         </Match>
         <Match
           when={

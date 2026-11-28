@@ -4,6 +4,7 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: "iqamah", label: "Iqamah" },
   { key: "events", label: "Events" },
   { key: "poster", label: "Poster" },
+  { key: "countdown", label: "Countdown" },
   { key: "prayer-times", label: "Prayer Times" },
 ];
 
