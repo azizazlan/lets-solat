@@ -2,16 +2,18 @@ import { createMemo, Show } from "solid-js";
 import type { Accessor } from "solid-js";
 import { getCountdownSettings } from "@/services/settings";
 
-const pad = (value: number) => value.toString().padStart(2, "0");
-
-function Stat(props: { value: number; label: string }) {
+function Stat(props: { value: number; label: string; labelMs?: string }) {
   return (
     <div class="flex flex-col items-center justify-center bg-white/10 border border-white/20 rounded-2xl px-6 py-4 min-w-[14vw]">
-      <div class="text-[15.73vh] leading-none font-bold text-white tabular-nums">
-        {pad(props.value)}
+      <div class="text-[24vh] leading-none font-bold text-white tabular-nums">
+        {props.value}
       </div>
-      <div class="text-[3vh] font-semibold text-white/80 uppercase tracking-wider mt-2">
-        {props.label}
+      <div class="flex flex-row items-baseline justify-center gap-2 text-[3vh] font-semibold uppercase tracking-wider mt-2">
+        <span class="text-white/80">{props.label}</span>
+        <Show when={props.labelMs}>
+          <span class="text-white/30">/</span>
+          <span class="text-white/50">{props.labelMs}</span>
+        </Show>
       </div>
     </div>
   );
@@ -28,21 +30,14 @@ export default function CountdownPanel(props: { now: Accessor<Date> }) {
     return Number.isNaN(target.getTime()) ? undefined : target;
   });
 
-  const remaining = createMemo(() => {
+  const daysRemaining = createMemo(() => {
     const target = targetDate();
-    if (!target) {
-      return { days: 0, hours: 0, minutes: 0, seconds: 0 };
-    }
+    if (!target) return 0;
 
     const diff = Math.max(0, target.getTime() - props.now().getTime());
-    const totalSeconds = Math.floor(diff / 1000);
+    if (diff === 0) return 0;
 
-    return {
-      days: Math.floor(totalSeconds / 86400),
-      hours: Math.floor((totalSeconds % 86400) / 3600),
-      minutes: Math.floor((totalSeconds % 3600) / 60),
-      seconds: totalSeconds % 60,
-    };
+    return Math.max(1, Math.floor(diff / 86_400_000));
   });
 
   const subtitle = createMemo(() => {
@@ -81,11 +76,8 @@ export default function CountdownPanel(props: { now: Accessor<Date> }) {
           </div>
         </Show>
 
-        <div class="flex flex-row flex-wrap justify-center gap-[2vw] mt-[6vh]">
-          <Stat value={remaining().days} label="Days" />
-          <Stat value={remaining().hours} label="Hrs" />
-          <Stat value={remaining().minutes} label="Mins" />
-          <Stat value={remaining().seconds} label="Secs" />
+        <div class="flex flex-row justify-center mt-[6vh]">
+          <Stat value={daysRemaining()} label="Days" labelMs="Hari" />
         </div>
       </div>
 

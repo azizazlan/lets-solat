@@ -217,11 +217,13 @@ export function useTimer(imageCount = 14) {
         }
 
         const remaining = displayEnd - nowMs;
+        const countdownExpired =
+          phase() === "DISPLAY_COUNTDOWN" && !isCountdownActive();
 
         /* =======================
          PHASE TRANSITION
       ======================= */
-        if (remaining <= PHASE_TOLERANCE_MS) {
+        if (countdownExpired || remaining <= PHASE_TOLERANCE_MS) {
           let next = nextDisplayPhase();
           let guard = 0;
 
