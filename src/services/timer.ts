@@ -100,7 +100,7 @@ export function useTimer(imageCount = 14) {
   /* =======================
      HELPERS
   ======================= */
-  const shouldSkipPoster = (diffMs: number) => {
+  const isWithinThreeMinutes = (diffMs: number) => {
     return diffMs <= 3 * 60 * 1000; // 3 minutes
   };
 
@@ -218,7 +218,8 @@ export function useTimer(imageCount = 14) {
 
         const remaining = displayEnd - nowMs;
         const countdownExpired =
-          phase() === "DISPLAY_COUNTDOWN" && !isCountdownActive();
+          phase() === "DISPLAY_COUNTDOWN" &&
+          (!isCountdownActive() || isWithinThreeMinutes(diff));
 
         /* =======================
          PHASE TRANSITION
@@ -230,8 +231,9 @@ export function useTimer(imageCount = 14) {
           while (true) {
             const skipPhase =
               (next === "DISPLAY_POSTER" &&
-                (shouldSkipPoster(diff) || !isPosterEnabled())) ||
-              (next === "DISPLAY_COUNTDOWN" && !isCountdownActive());
+                (isWithinThreeMinutes(diff) || !isPosterEnabled())) ||
+              (next === "DISPLAY_COUNTDOWN" &&
+                (!isCountdownActive() || isWithinThreeMinutes(diff)));
 
             if (!skipPhase) break;
 
