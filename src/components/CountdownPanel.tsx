@@ -1,10 +1,12 @@
 import { createMemo, Show } from "solid-js";
 import type { Accessor } from "solid-js";
 import { getCountdownSettings } from "@/services/settings";
+import type { Prayer } from "@/types/prayers";
+import { formatHMS } from "@/utils/time";
 
 function Stat(props: { value: number; label: string; labelMs?: string }) {
   return (
-    <div class="flex flex-col items-center justify-center bg-white/10 border border-white/20 rounded-2xl px-6 py-4 min-w-[14vw]">
+    <div class="flex flex-col items-center justify-center px-6 py-4 min-w-[14vw]">
       <div class="text-[24vh] leading-none font-bold text-white tabular-nums">
         {props.value}
       </div>
@@ -19,8 +21,21 @@ function Stat(props: { value: number; label: string; labelMs?: string }) {
   );
 }
 
-export default function CountdownPanel(props: { now: Accessor<Date> }) {
+export default function CountdownPanel(props: {
+  now: Accessor<Date>;
+  countdownSeconds?: Accessor<number>;
+  nextPrayer?: Accessor<Prayer | undefined>;
+}) {
   const settings = () => getCountdownSettings();
+
+  const prayerCountdown = createMemo(() => {
+    if (!props.countdownSeconds) return "";
+    return formatHMS(props.countdownSeconds() * 1000);
+  });
+
+  const isPrayerUrgent = createMemo(
+    () => (props.countdownSeconds?.() ?? 0) < 180,
+  );
 
   const targetDate = createMemo(() => {
     const { targetDate } = settings();
@@ -81,11 +96,28 @@ export default function CountdownPanel(props: { now: Accessor<Date> }) {
         </div>
       </div>
 
-      <Show when={settings().disclaimer}>
-        <div class="text-[2.25vh] leading-relaxed text-white/80 whitespace-pre-line w-[62vw] max-w-full mt-[6vh]">
-          {settings().disclaimer}
-        </div>
-      </Show>
+      <div class="flex flex-row items-center justify-center gap-[3vw] mt-[6vh] w-full">
+        <Show when={settings().disclaimer}>
+          <div class="text-[2.25vh] leading-relaxed text-white/80 whitespace-pre-line w-[62vw] max-w-full">
+            {settings().disclaimer}
+          </div>
+        </Show>
+
+        <Show when={props.countdownSeconds && props.nextPrayer?.()}>
+          <div class="flex flex-col items-center text-center px-6 py-4 min-w-[16vw]">
+            <div class="text-[2.25vh] font-semibold uppercase tracking-wider text-white/70">
+              {props.nextPrayer?.()?.en}
+            </div>
+            <div
+              class={`text-[5vh] leading-none font-bold tabular-nums mt-1 ${
+                isPrayerUrgent() ? "text-red-400" : "text-white/60"
+              }`}
+            >
+              {prayerCountdown()}
+            </div>
+          </div>
+        </Show>
+      </div>
     </div>
   );
 }

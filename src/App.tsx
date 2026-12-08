@@ -88,7 +88,11 @@ const App: Component = () => {
           <PostIqamahPanel />
         </Match>
         <Match when={timer.phase() === "DISPLAY_COUNTDOWN"}>
-          <CountdownPanel now={timer.now} />
+          <CountdownPanel
+            now={timer.now}
+            countdownSeconds={timer.countdownSeconds}
+            nextPrayer={nextPrayer}
+          />
         </Match>
         <Match
           when={

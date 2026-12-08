@@ -102,7 +102,7 @@ export default function ClockDatePanel(props: { now: Accessor<Date> }) {
           </div>
 
           {/* Digital clock */}
-          <div class="text-[9vh] font-bold text-center text-green-900">
+          <div class="text-[9vh] font-bold text-center text-green-900 tabular-nums">
             {today().toLocaleTimeString([], { hour12: false })}
           </div>
 

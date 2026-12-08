@@ -33,7 +33,7 @@ export default function WaitingAzanPanel(props: {
         <div class="mt-9 text-9xl font-bold">AZAN {props.prayer?.en}</div>
 
         <div
-          class={`tracking-wider font-bold text-[12vh] ${isUrgent() ? "text-red-500" : "text-white"}`}
+          class={`tracking-wider font-bold text-[12vh] tabular-nums ${isUrgent() ? "text-red-500" : "text-white"}`}
         >
           {countdownText()}
         </div>
